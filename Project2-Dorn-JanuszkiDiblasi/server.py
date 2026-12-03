@@ -125,12 +125,15 @@ def handle_client(client_socket):
                     send_line(client_socket, "ERR you are already in that group")
                 else:
                     group = groups[group_id]
+
+                    # Get the list of existing users before adding the new user
+                    names = ",".join(group["members"].keys())
+
                     group["members"][my_name] = client_socket
                     print(my_name + " joined " + group["name"])
                     send_line(client_socket, "OK joined " + group["name"])
 
-                    # Show the list of users
-                    names = ",".join(group["members"].keys())
+                    # Show the list of previously joined users
                     send_line(client_socket, "USERLIST " + str(group_id) + " " + names)
 
                     # Show the last 2 messages

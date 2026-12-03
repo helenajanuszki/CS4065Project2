@@ -16,26 +16,48 @@ import threading
 
 # This runs in its own thread, it prints every line the server sends.
 # Cleaned up to display the available groups in a readable format.
+# This runs in its own thread, it prints every line the server sends.
 def listen_to_server(reader):
     while True:
         try:
             line = reader.readline()
         except OSError:
             line = ""
+
         if line == "":
             print("Disconnected from server")
             break
 
         # Display the available groups in a readable format
         if line.startswith("GROUPLIST "):
-            print("\nAvailable groups:")
             group_list = line.strip()[10:].split(",")
+            output = ["\nAvailable groups:"]
 
             for group in group_list:
                 group_id, group_name = group.split(":", 1)
-                print("  " + group_id + " - " + group_name)
+                output.append("  " + group_id + " - " + group_name)
 
-            print()
+            print("\n".join(output) + "\n")
+
+        # Display the users in a group in a readable format
+        elif line.startswith("USERLIST "):
+            parts = line.strip().split(" ", 2)
+            group_id = parts[1]
+
+            output = ["\nUsers in group " + group_id + ":"]
+
+            # Check if there are any users in the list
+            if len(parts) == 3 and parts[2]:
+                users = parts[2].split(",")
+
+                for user in users:
+                    output.append("  - " + user)
+            else:
+                output.append("  No other users")
+
+            print("\n".join(output) + "\n")
+
+        # Display all other server responses normally
         else:
             print(line.strip())
 
