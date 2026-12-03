@@ -3,6 +3,19 @@ import threading
 
 
 # This runs in its own thread, it prints every line the server sends.
+# def listen_to_server(reader):
+#     while True:
+#         try:
+#             line = reader.readline()
+#         except OSError:
+#             line = ""
+#         if line == "":
+#             print("Disconnected from server")
+#             break
+#         print(line.strip())
+
+# This runs in its own thread, it prints every line the server sends.
+# Cleaned up to display the available groups in a readable format.
 def listen_to_server(reader):
     while True:
         try:
@@ -12,7 +25,19 @@ def listen_to_server(reader):
         if line == "":
             print("Disconnected from server")
             break
-        print(line.strip())
+
+        # Display the available groups in a readable format
+        if line.startswith("GROUPLIST "):
+            print("\nAvailable groups:")
+            group_list = line.strip()[10:].split(",")
+
+            for group in group_list:
+                group_id, group_name = group.split(":", 1)
+                print("  " + group_id + " - " + group_name)
+
+            print()
+        else:
+            print(line.strip())
 
 
 # Send one line of text to the server

@@ -27,6 +27,13 @@ lock = threading.Lock()
 def send_line(sock, text):
     sock.sendall((text + "\n").encode())
 
+# Send the list of available groups to a client
+def send_group_list(client_socket):
+    pieces = []
+    for group_id in groups:
+        pieces.append(str(group_id) + ":" + groups[group_id]["name"])
+    send_line(client_socket, "GROUPLIST " + ",".join(pieces))
+
 
 # Turn "0" or "public" into a group id, returns None if not found.
 def find_group(text):
@@ -102,15 +109,13 @@ def handle_client(client_socket):
                     my_name = rest
                     names_in_use.append(my_name)
                     send_line(client_socket, "OK welcome " + my_name)
+                    send_group_list(client_socket)
 
             elif my_name is None:
                 send_line(client_socket, "ERR send NAME first")
 
             elif command == "GROUPS":
-                pieces = []
-                for group_id in groups:
-                    pieces.append(str(group_id) + ":" + groups[group_id]["name"])
-                send_line(client_socket, "GROUPLIST " + ",".join(pieces))
+                send_group_list(client_socket)
 
             elif command == "JOIN":
                 group_id = find_group(rest)
